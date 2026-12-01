@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¿Quieres ser mi esposa de nuevo? 🌻❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display para elegancia y Plus Jakarta Sans para legibilidad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        rosePastel: '#FFF0F5',
+                        roseSoft: '#FFE4E6',
+                        roseDeep: '#E11D48',
+                        goldWarm: '#D97706',
+                        goldLight: '#FDE68A',
+                        sunflower: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animaciones personalizadas para un toque mágico y fluido */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.85;
+            }
+            85% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(-15vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(225, 29, 72, 0.4), 0 0 40px rgba(245, 158, 11, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(225, 29, 72, 0.7), 0 0 60px rgba(245, 158, 11, 0.4);
+            }
+        }
+
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+
+        .floating-element {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear infinite;
+            user-select: none;
+        }
+
+        .sunflower-sway {
+            animation: gentleSway 4s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        .btn-yes-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        /* Evitar selección de texto al tocar rápido en móviles */
+        body {
+            touch-action: manipulation;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Transición suave para el botón No cuando huye */
+        #btn-no {
+            transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        top 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-rosePastel via-amber-50 to-roseSoft min-h-screen flex items-center justify-center relative font-sans text-gray-800">
+
+    <!-- Contenedor de corazones y pétalos flotantes de fondo -->
+    <div id="floating-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Canvas para el confeti y explosión de corazones al aceptar -->
+    <canvas id="celebration-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Control de Sonido (Arriba a la derecha) -->
+    <button id="sound-toggle" aria-label="Activar o desactivar sonido" 
+            class="fixed top-4 right-4 z-40 bg-white/80 backdrop-blur-md border border-amber-200 text-amber-700 p-3 rounded-full shadow-lg hover:bg-amber-50 transition transform active:scale-95 flex items-center gap-2 text-sm font-semibold">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline" id="sound-label">Sonido: Activado</span>
+    </button>
+
+    <!-- PANTALLA PRINCIPAL: LA PROPUESTA -->
+    <main id="proposal-card" class="relative z-10 w-11/12 max-w-lg bg-white/85 backdrop-blur-lg border-2 border-amber-200/80 rounded-3xl p-6 sm:p-10 shadow-2xl text-center transition-all duration-700">
+        
+        <!-- Decoración superior de Girasoles SVG -->
+        <div class="flex justify-center items-center gap-3 mb-4">
+            <!-- Girasol izquierdo -->
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 sunflower-sway" viewBox="0 0 100 100">
+                <g fill="#F59E0B">
+                    <ellipse cx="50" cy="15" rx="8" ry="18" />
+                    <ellipse cx="50" cy="85" rx="8" ry="18" />
+                    <ellipse cx="15" cy="50" rx="18" ry="8" />
+                    <ellipse cx="85" cy="50" rx="18" ry="8" />
+                    <ellipse cx="25" cy="25" rx="14" ry="8" transform="rotate(45 25 25)" />
+                    <ellipse cx="75" cy="75" rx="14" ry="8" transform="rotate(45 75 75)" />
+                    <ellipse cx="75" cy="25" rx="14" ry="8" transform="rotate(-45 75 25)" />
+                    <ellipse cx="25" cy="75" rx="14" ry="8" transform="rotate(-45 25 75)" />
+                </g>
+                <circle cx="50" cy="50" r="20" fill="#78350F" />
+                <circle cx="50" cy="50" r="15" fill="#451A03" />
+            </svg>
+
+            <!-- Anillos entrelazados / Corazón central -->
+            <div class="bg-rose-100 p-3 rounded-full border border-rose-200 shadow-inner">
+                <span class="text-3xl sm:text-4xl">💍❤️</span>
+            </div>
+
+            <!-- Girasol derecho -->
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 sunflower-sway" style="animation-delay: 1s;" viewBox="0 0 100 100">
+                <g fill="#FBBF24">
+                    <ellipse cx="50" cy="15" rx="8" ry="18" />
+                    <ellipse cx="50" cy="85" rx="8" ry="18" />
+                    <ellipse cx="15" cy="50" rx="18" ry="8" />
+                    <ellipse cx="85" cy="50" rx="18" ry="8" />
+                    <ellipse cx="25" cy="25" rx="14" ry="8" transform="rotate(45 25 25)" />
+                    <ellipse cx="75" cy="75" rx="14" ry="8" transform="rotate(45 75 75)" />
+                    <ellipse cx="75" cy="25" rx="14" ry="8" transform="rotate(-45 75 25)" />
+                    <ellipse cx="25" cy="75" rx="14" ry="8" transform="rotate(-45 25 75)" />
+                </g>
+                <circle cx="50" cy="50" r="20" fill="#78350F" />
+                <circle cx="50" cy="50" r="15" fill="#451A03" />
+            </svg>
+        </div>
+
+        <!-- Etiqueta romántica -->
+        <span class="inline-block bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold px-4 py-1 rounded-full tracking-wide uppercase mb-4 border border-amber-300">
+            Para el amor de mi vida 🌻
+        </span>
+
+        <!-- Título principal -->
+        <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-rose-900 leading-tight mb-4">
+            ¿Quieres ser mi esposa de nuevo?
+        </h1>
+
+        <!-- Mensaje emotivo -->
+        <p class="text-gray-700 text-base sm:text-lg leading-relaxed mb-6 px-2">
+            Si pudiera volver a elegir mil veces, en cada vida, en cada universo y en cada momento... 
+            <span class="font-semibold text-rose-700">te volvería a elegir a ti sin dudarlo ni un segundo.</span>
+        </p>
+
+        <!-- Mensaje dinámico gracioso cuando intenta presionar "No" -->
+        <div id="tease-banner" class="min-h-[28px] mb-6 flex items-center justify-center">
+            <p id="tease-text" class="text-sm sm:text-base font-semibold text-amber-700 italic transition-opacity duration-300">
+                (Prometo hacerte feliz todos los días de nuestra vida ✨)
+            </p>
+        </div>
+
+        <!-- Contenedor de Botones -->
+        <div id="buttons-area" class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 min-h-[80px] relative">
+            <!-- Botón SÍ -->
+            <button id="btn-yes" 
+                    class="btn-yes-glow bg-gradient-to-r from-rose-500 via-rose-600 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold py-3.5 px-8 rounded-2xl shadow-xl transform transition-all duration-300 active:scale-95 text-lg sm:text-xl z-20 cursor-pointer border-2 border-rose-300">
+                ¡Sí, acepto! 💖
+            </button>
+
+            <!-- Botón NO (Inicialmente en flujo normal, luego pasa a position: fixed para huir por toda la pantalla) -->
+            <button id="btn-no" 
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold py-3.5 px-7 rounded-2xl shadow-md border border-gray-300 text-base sm:text-lg z-30 cursor-pointer whitespace-nowrap">
+                No
+            </button>
+        </div>
+    </main>
+
+    <!-- PANTALLA DE CELEBRACIÓN (Oculta inicialmente) -->
+    <section id="celebration-screen" class="hidden relative z-20 w-11/12 max-w-xl bg-white/90 backdrop-blur-xl border-2 border-amber-300 rounded-3xl p-8 sm:p-12 shadow-2xl text-center transform scale-95 opacity-0 transition-all duration-700">
+        
+        <!-- Ramo de Girasoles y Corazones -->
+        <div class="text-5xl sm:text-6xl mb-4 animate-bounce">
+            🌻💍❤️🌻
+        </div>
+
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-amber-600 to-rose-600 mb-4 leading-tight">
+            ¡Dijo que SÍ otra vez!
+        </h2>
+
+        <div class="w-24 h-1 bg-gradient-to-r from-amber-400 via-rose-500 to-amber-400 mx-auto rounded-full mb-6"></div>
+
+        <p class="text-gray-800 text-lg sm:text-xl font-medium leading-relaxed mb-4">
+            ¡Eres lo mejor que me ha pasado en la vida! Gracias por renovar este amor y seguir caminando de mi mano.
+        </p>
+
+        <p class="text-rose-700 font-serif italic text-xl sm:text-2xl mb-8">
+            "Te amo hoy, mañana y siempre, mi eterna esposa."
+        </p>
+
+        <!-- Tarjeta de Certificado Simbólico -->
+        <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 mb-6 shadow-inner">
+            <p class="text-xs uppercase tracking-widest text-amber-800 font-bold mb-1">Contrato de Amor Renovado</p>
+            <p class="text-sm sm:text-base text-gray-700">
+                Válido por toda la eternidad • Sin opción a devoluciones 💕
+            </p>
+        </div>
+
+        <!-- Botón para volver a lanzar lluvia de confeti -->
+        <button id="more-confetti-btn" 
+                class="bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transform transition active:scale-95 text-sm sm:text-base cursor-pointer">
+            ¡Celebrar con más lluvia de amor! 🎉✨
+        </button>
+    </section>
+
+    <script>
+        /**
+         * LÓGICA DE LA APLICACIÓN ROMÁNTICA
+         * Incluye:
+         * 1. Generador de sonido con Web Audio API (sin archivos externos).
+         * 2. Mecánica de huida inteligente del botón "No" (móvil y escritorio).
+         * 3. Crecimiento progresivo del botón "Sí".
+         * 4. Fondo animado de corazones y girasoles.
+         * 5. Motor de partículas en Canvas para confeti y corazones al aceptar.
+         */
+
+        // --- VARIABLES DE ESTADO ---
+        let escapeCount = 0;
+        let yesScale = 1;
+        let isMuted = false;
+        let audioCtx = null;
+        let hasEscapedOnce = false;
+
+        // Frases divertidas y románticas cuando intenta tocar "No"
+        const funnyPhrases = [
+            "¿Segura? 🥺",
+            "¡Piénsalo bien! 🌻",
+            "¡Error 404: Opción no válida! 🚫",
+            "¡Ese botón está descompuesto! 🛠️",
+            "Intenta con el otro botón 👉💖",
+            "¡No te vas a escapar! 😂❤️",
+            "¡Ups, muy lenta! 😜",
+            "El destino dice que presiones SÍ ✨",
+            "¡Ese botón tiene alergia al clic! 🤧",
+            "¿De verdad? ¡Mira qué grande está el SÍ! 😍",
+            "¡Imposible decir que no a este amor! 💍",
+            "¡Ya ríndete y di que sí! 🌻💕"
+        ];
+
+        // Elementos del DOM
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const teaseText = document.getElementById('tease-text');
+        const proposalCard = document.getElementById('proposal-card');
+        const celebrationScreen = document.getElementById('celebration-screen');
+        const soundToggle = document.getElementById('sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+        const soundLabel = document.getElementById('sound-label');
+        const moreConfettiBtn = document.getElementById('more-confetti-btn');
+
+        // --- 1. SISTEMA DE AUDIO (WEB AUDIO API) ---
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Sonido divertido "boing/pop" cuando el botón No se escapa
+        function playDodgeSound() {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+                
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } catch (e) {
+                // Ignorar errores si el navegador bloquea audio antes de interacción
+            }
+        }
+
+        // Melodía romántica y festiva al presionar "Sí"
+        function playCelebrationMelody() {
+            if (isMuted) return;
+            try {
+                initAudio();
+                // Arpegio alegre y romántico (Do Mayor / Sol Mayor con séptima)
+                const notes = [
+                    { freq: 523.25, time: 0.0, dur: 0.25 },  // C5
+                    { freq: 659.25, time: 0.15, dur: 0.25 }, // E5
+                    { freq: 783.99, time: 0.30, dur: 0.25 }, // G5
+                    { freq: 1046.50, time: 0.45, dur: 0.5 }, // C6
+                    { freq: 880.00, time: 0.75, dur: 0.25 }, // A5
+                    { freq: 1046.50, time: 0.95, dur: 0.8 }  // C6 largo
+                ];
+
+                const now = audioCtx.currentTime;
+                notes.forEach(note => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.freq, now + note.time);
+                    
+                    gain.gain.setValueAtTime(0.01, now + note.time);
+                    gain.gain.linearRampToValueAtTime(0.22, now + note.time + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + note.time + note.dur);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now + note.time);
+                    osc.stop(now + note.time + note.dur + 0.05);
+                });
+            } catch (e) {
+                console.warn("Audio no disponible:", e);
+            }
+        }
+
+        // Alternar silencio
+        soundToggle.addEventListener('click', () => {
+            isMuted = !isMuted;
+            soundIcon.textContent = isMuted ? '🔇' : '🔊';
+            soundLabel.textContent = isMuted ? 'Sonido: Silenciado' : 'Sonido: Activado';
+            if (!isMuted) {
+                initAudio();
+                playDodgeSound();
+            }
+        });
+
+        // --- 2. MECÁNICA DEL BOTÓN ESCURRIDIZO ("NO") ---
+        function moveNoButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            playDodgeSound();
+
+            // Si es la primera vez que huye, sacarlo del flujo normal y fijarlo en pantalla
+            if (!hasEscapedOnce) {
+                const rect = btnNo.getBoundingClientRect();
+                btnNo.style.position = 'fixed';
+                btnNo.style.left = rect.left + 'px';
+                btnNo.style.top = rect.top + 'px';
+                btnNo.style.margin = '0';
+                // Mover al body para evitar recortes por backdrop-filter en algunos navegadores
+                document.body.appendChild(btnNo);
+                hasEscapedOnce = true;
+            }
+
+            // Cambiar texto del botón "No" con una frase divertida
+            const phrase = funnyPhrases[escapeCount % funnyPhrases.length];
+            btnNo.textContent = phrase;
+            teaseText.textContent = phrase;
+            escapeCount++;
+
+            // Hacer crecer el botón "Sí" progresivamente (con un límite razonable para que no rompa la pantalla)
+            if (yesScale < 2.1) {
+                yesScale += 0.12;
+                btnYes.style.transform = `scale(${yesScale})`;
+            }
+
+            // Calcular dimensiones seguras dentro de la ventana visible
+            // Esperar un micro-instante para medir el nuevo ancho del botón tras cambiar su texto
+            requestAnimationFrame(() => {
+                const padding = 20; // Margen de seguridad con los bordes de la pantalla
+                const btnRect = btnNo.getBoundingClientRect();
+                const btnWidth = btnRect.width || 140;
+                const btnHeight = btnRect.height || 50;
+
+                const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
+
+                // Obtener posición del botón "Sí" para evitar que el "No" quede justo encima tapándolo
+                const yesRect = btnYes.getBoundingClientRect();
+
+                let randomX, randomY;
+                let attempts = 0;
+                let overlapsYes = false;
+
+                do {
+                    randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+                    randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+
+                    // Verificar colisión con el botón SÍ (con un margen extra de 20px)
+                    overlapsYes = !(
+                        randomX + btnWidth < yesRect.left - 20 ||
+                        randomX > yesRect.right + 20 ||
+                        randomY + btnHeight < yesRect.top - 20 ||
+                        randomY > yesRect.bottom + 20
+                    );
+                    attempts++;
+                } while (overlapsYes && attempts < 15);
+
+                // Aplicar nueva posición y una ligera rotación juguetona
+                const randomRotate = (Math.random() - 0.5) * 16;
+                btnNo.style.left = `${randomX}px`;
+                btnNo.style.top = `${randomY}px`;
+                btnNo.style.transform = `rotate(${randomRotate}deg)`;
+            });
+        }
+
+        // Eventos para computadora (mouse) y dispositivos táctiles (celular/tablet)
+        btnNo.addEventListener('mouseenter', moveNoButton);
+        btnNo.addEventListener('touchstart', moveNoButton, { passive: false });
+        btnNo.addEventListener('click', moveNoButton);
+
+        // Asegurar que si gira el celular, el botón No no quede fuera de la pantalla
+        window.addEventListener('resize', () => {
+            if (hasEscapedOnce && btnNo.style.display !== 'none') {
+                const padding = 20;
+                const btnRect = btnNo.getBoundingClientRect();
+                const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
+                
+                const currentX = parseFloat(btnNo.style.left) || padding;
+                const currentY = parseFloat(btnNo.style.top) || padding;
+                
+                btnNo.style.left = `${Math.min(currentX, maxX)}px`;
+                btnNo.style.top = `${Math.min(currentY, maxY)}px`;
+            }
+        });
+
+        // --- 3. FONDO FLOTANTE DE CORAZONES Y GIRASOLES ---
+        function createFloatingBackground() {
+            const container = document.getElementById('floating-bg');
+            const symbols = ['❤️', '💖', '🌻', '💕', '✨', '💛'];
+            const count = 22;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-element';
+                el.textContent = symbols[i % symbols.length];
+                
+                const left = Math.random() * 100;
+                const duration = 10 + Math.random() * 14;
+                const delay = Math.random() * -20;
+                const size = 18 + Math.random() * 20;
+
+                el.style.left = `${left}vw`;
+                el.style.animationDuration = `${duration}s`;
+                el.style.animationDelay = `${delay}s`;
+                el.style.fontSize = `${size}px`;
+
+                container.appendChild(el);
+            }
+        }
+
+        // --- 4. MOTOR DE CELEBRACIÓN (CONFETI Y LLUVIA DE CORAZONES EN CANVAS) ---
+        const canvas = document.getElementById('celebration-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class CelebrationParticle {
+            constructor(burst = false) {
+                this.reset(burst);
+            }
+
+            reset(burst = false) {
+                const colors = ['#E11D48', '#F59E0B', '#FBBF24', '#FB7185', '#EC4899', '#D97706', '#FFF1F2'];
+                const shapes = ['heart', 'circle', 'rect', 'sunflower'];
+                
+                this.shape = shapes[Math.floor(Math.random() * shapes.length)];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.size = 8 + Math.random() * 12;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+
+                if (burst) {
+                    // Explosión desde el centro
+                    this.x = canvas.width / 2;
+                    this.y = canvas.height / 2;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 4 + Math.random() * 14;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - 4;
+                } else {
+                    // Lluvia desde arriba
+                    this.x = Math.random() * canvas.width;
+                    this.y = -20 - Math.random() * canvas.height * 0.5;
+                    this.vx = (Math.random() - 0.5) * 3;
+                    this.vy = 2 + Math.random() * 4;
+                }
+                this.gravity = 0.12;
+                this.opacity = 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.vx *= 0.99; // ligera resistencia del aire
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > canvas.height + 30) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+
+                if (this.shape === 'heart') {
+                    ctx.fillStyle = this.color;
+                    const s = this.size * 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s / 2);
+                    ctx.bezierCurveTo(0, 0, -s, 0, -s, s / 2);
+                    ctx.bezierCurveTo(-s, s * 1.2, 0, s * 1.6, 0, s * 2);
+                    ctx.bezierCurveTo(0, s * 1.6, s, s * 1.2, s, s / 2);
+                    ctx.bezierCurveTo(s, 0, 0, 0, 0, s / 2);
+                    ctx.fill();
+                } else if (this.shape === 'sunflower') {
+                    ctx.font = `${this.size * 1.5}px serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🌻', 0, 0);
+                } else if (this.shape === 'circle') {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function launchCelebration(burstCount = 140) {
+            for (let i = 0; i < burstCount; i++) {
+                particles.push(new CelebrationParticle(true));
+            }
+            if (!animationFrameId) {
+                animateParticles();
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationFrameId = requestAnimationFrame(animateParticles);
+        }
+
+        // --- 5. ACCIÓN AL PRESIONAR "¡SÍ, ACEPTO!" ---
+        btnYes.addEventListener('click', () => {
+            // Ocultar el botón "No" definitivamente
+            btnNo.style.display = 'none';
+
+            // Reproducir melodía romántica
+            playCelebrationMelody();
+
+            // Transición suave de la tarjeta de propuesta a la de celebración
+            proposalCard.style.opacity = '0';
+            proposalCard.style.transform = 'scale(0.9)';
+
+            setTimeout(() => {
+                proposalCard.classList.add('hidden');
+                celebrationScreen.classList.remove('hidden');
+                
+                // Forzar reflow para activar transición CSS
+                void celebrationScreen.offsetWidth;
+                
+                celebrationScreen.style.opacity = '1';
+                celebrationScreen.style.transform = 'scale(1)';
+
+                // Lanzar gran explosión inicial de confeti, corazones y girasoles
+                launchCelebration(160);
+            }, 400);
+        });
+
+        // Botón extra para lanzar más confeti en la pantalla final
+        moreConfettiBtn.addEventListener('click', () => {
+            playCelebrationMelody();
+            launchCelebration(100);
+        });
+
+        // Iniciar elementos ambientales al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            createFloatingBackground();
+        });
+    </script>
+</body>
+</html>
