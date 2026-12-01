@@ -234,17 +234,15 @@
 
     <script>
         /**
-         * LÓGICA DE LA APLICACIÓN ROMÁNTICA
-         * Incluye:
-         * 1. Generador de sonido con Web Audio API (sin archivos externos).
-         * 2. Mecánica de huida inteligente del botón "No" (móvil y escritorio).
-         * 3. Crecimiento progresivo del botón "Sí".
-         * 4. Fondo animado de corazones y girasoles.
-         * 5. Motor de partículas en Canvas para confeti y corazones al aceptar.
+         * CONFIGURACIÓN DE NOTIFICACIÓN SILENCIOSA (WEB3FORMS)
          */
+        const WEB3FORMS_ACCESS_KEY = "911a160d-baab-4db6-9f19-13b55170c90e";
+        let notificationSent = false;
 
-        // --- VARIABLES DE ESTADO ---
-        let escapeCount = 0;
+        /**
+         * VARIABLES DE ESTADO DE LA APLICACIÓN
+         */
+        let noAttempts = 0; // Contador exacto de intentos de presionar "No"
         let yesScale = 1;
         let isMuted = false;
         let audioCtx = null;
@@ -277,7 +275,51 @@
         const soundLabel = document.getElementById('sound-label');
         const moreConfettiBtn = document.getElementById('more-confetti-btn');
 
-        // --- 1. SISTEMA DE AUDIO (WEB AUDIO API) ---
+        // --- 1. ENVÍO SILENCIOSO DE NOTIFICACIÓN A GMAIL ---
+        function sendSilentNotification() {
+            // Evitar envíos duplicados si presiona varias veces
+            if (notificationSent) return;
+            notificationSent = true;
+
+            try {
+                const now = new Date();
+                const fechaHoraLocal = now.toLocaleString('es-ES', {
+                    dateStyle: 'full',
+                    timeStyle: 'medium'
+                });
+
+                // Detectar información básica del dispositivo
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                const dispositivoInfo = `${isMobile ? 'Teléfono Móvil' : 'Computadora'} (${navigator.platform || 'Navegador Web'})`;
+
+                const payload = {
+                    access_key: WEB3FORMS_ACCESS_KEY,
+                    subject: "🌻 ¡DIJO QUE SÍ! Aceptó ser tu esposa de nuevo ❤️",
+                    from_name: "Propuesta Especial 🌻",
+                    Respuesta: "¡SÍ, ACEPTO ser tu esposa de nuevo! 💖💍",
+                    Intentos_de_decir_No: `${noAttempts} ${noAttempts === 1 ? 'vez' : 'veces'}`,
+                    Fecha_y_Hora: fechaHoraLocal,
+                    Dispositivo: dispositivoInfo
+                };
+
+                // Envío en segundo plano con keepalive: true para asegurar entrega sin interrumpir la UI
+                fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(payload),
+                    keepalive: true
+                }).catch(() => {
+                    // Fallo silencioso para no afectar nunca la experiencia romántica
+                });
+            } catch (err) {
+                // Manejo silencioso de errores
+            }
+        }
+
+        // --- 2. SISTEMA DE AUDIO (WEB AUDIO API) ---
         function initAudio() {
             if (!audioCtx) {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -310,7 +352,7 @@
                 osc.start(now);
                 osc.stop(now + 0.15);
             } catch (e) {
-                // Ignorar errores si el navegador bloquea audio antes de interacción
+                // Ignorar si el navegador bloquea audio antes de interacción
             }
         }
 
@@ -319,7 +361,6 @@
             if (isMuted) return;
             try {
                 initAudio();
-                // Arpegio alegre y romántico (Do Mayor / Sol Mayor con séptima)
                 const notes = [
                     { freq: 523.25, time: 0.0, dur: 0.25 },  // C5
                     { freq: 659.25, time: 0.15, dur: 0.25 }, // E5
@@ -348,7 +389,7 @@
                     osc.stop(now + note.time + note.dur + 0.05);
                 });
             } catch (e) {
-                console.warn("Audio no disponible:", e);
+                // Manejo silencioso
             }
         }
 
@@ -363,7 +404,7 @@
             }
         });
 
-        // --- 2. MECÁNICA DEL BOTÓN ESCURRIDIZO ("NO") ---
+        // --- 3. MECÁNICA DEL BOTÓN ESCURRIDIZO ("NO") ---
         function moveNoButton(e) {
             if (e) {
                 e.preventDefault();
@@ -379,27 +420,25 @@
                 btnNo.style.left = rect.left + 'px';
                 btnNo.style.top = rect.top + 'px';
                 btnNo.style.margin = '0';
-                // Mover al body para evitar recortes por backdrop-filter en algunos navegadores
                 document.body.appendChild(btnNo);
                 hasEscapedOnce = true;
             }
 
-            // Cambiar texto del botón "No" con una frase divertida
-            const phrase = funnyPhrases[escapeCount % funnyPhrases.length];
+            // Cambiar texto del botón "No" con una frase divertida e incrementar contador
+            const phrase = funnyPhrases[noAttempts % funnyPhrases.length];
             btnNo.textContent = phrase;
             teaseText.textContent = phrase;
-            escapeCount++;
+            noAttempts++;
 
-            // Hacer crecer el botón "Sí" progresivamente (con un límite razonable para que no rompa la pantalla)
+            // Hacer crecer el botón "Sí" progresivamente
             if (yesScale < 2.1) {
                 yesScale += 0.12;
                 btnYes.style.transform = `scale(${yesScale})`;
             }
 
             // Calcular dimensiones seguras dentro de la ventana visible
-            // Esperar un micro-instante para medir el nuevo ancho del botón tras cambiar su texto
             requestAnimationFrame(() => {
-                const padding = 20; // Margen de seguridad con los bordes de la pantalla
+                const padding = 20;
                 const btnRect = btnNo.getBoundingClientRect();
                 const btnWidth = btnRect.width || 140;
                 const btnHeight = btnRect.height || 50;
@@ -407,7 +446,6 @@
                 const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
                 const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
 
-                // Obtener posición del botón "Sí" para evitar que el "No" quede justo encima tapándolo
                 const yesRect = btnYes.getBoundingClientRect();
 
                 let randomX, randomY;
@@ -418,7 +456,7 @@
                     randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
                     randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
 
-                    // Verificar colisión con el botón SÍ (con un margen extra de 20px)
+                    // Evitar que caiga encima del botón "Sí"
                     overlapsYes = !(
                         randomX + btnWidth < yesRect.left - 20 ||
                         randomX > yesRect.right + 20 ||
@@ -428,7 +466,6 @@
                     attempts++;
                 } while (overlapsYes && attempts < 15);
 
-                // Aplicar nueva posición y una ligera rotación juguetona
                 const randomRotate = (Math.random() - 0.5) * 16;
                 btnNo.style.left = `${randomX}px`;
                 btnNo.style.top = `${randomY}px`;
@@ -441,7 +478,7 @@
         btnNo.addEventListener('touchstart', moveNoButton, { passive: false });
         btnNo.addEventListener('click', moveNoButton);
 
-        // Asegurar que si gira el celular, el botón No no quede fuera de la pantalla
+        // Asegurar que si gira el celular, el botón No siga dentro de pantalla
         window.addEventListener('resize', () => {
             if (hasEscapedOnce && btnNo.style.display !== 'none') {
                 const padding = 20;
@@ -457,7 +494,7 @@
             }
         });
 
-        // --- 3. FONDO FLOTANTE DE CORAZONES Y GIRASOLES ---
+        // --- 4. FONDO FLOTANTE DE CORAZONES Y GIRASOLES ---
         function createFloatingBackground() {
             const container = document.getElementById('floating-bg');
             const symbols = ['❤️', '💖', '🌻', '💕', '✨', '💛'];
@@ -482,7 +519,7 @@
             }
         }
 
-        // --- 4. MOTOR DE CELEBRACIÓN (CONFETI Y LLUVIA DE CORAZONES EN CANVAS) ---
+        // --- 5. MOTOR DE CELEBRACIÓN (CONFETI Y LLUVIA DE CORAZONES EN CANVAS) ---
         const canvas = document.getElementById('celebration-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -511,7 +548,6 @@
                 this.rotationSpeed = (Math.random() - 0.5) * 0.1;
 
                 if (burst) {
-                    // Explosión desde el centro
                     this.x = canvas.width / 2;
                     this.y = canvas.height / 2;
                     const angle = Math.random() * Math.PI * 2;
@@ -519,7 +555,6 @@
                     this.vx = Math.cos(angle) * speed;
                     this.vy = Math.sin(angle) * speed - 4;
                 } else {
-                    // Lluvia desde arriba
                     this.x = Math.random() * canvas.width;
                     this.y = -20 - Math.random() * canvas.height * 0.5;
                     this.vx = (Math.random() - 0.5) * 3;
@@ -533,7 +568,7 @@
                 this.x += this.vx;
                 this.y += this.vy;
                 this.vy += this.gravity;
-                this.vx *= 0.99; // ligera resistencia del aire
+                this.vx *= 0.99;
                 this.rotation += this.rotationSpeed;
 
                 if (this.y > canvas.height + 30) {
@@ -594,15 +629,18 @@
             animationFrameId = requestAnimationFrame(animateParticles);
         }
 
-        // --- 5. ACCIÓN AL PRESIONAR "¡SÍ, ACEPTO!" ---
+        // --- 6. ACCIÓN AL PRESIONAR "¡SÍ, ACEPTO!" ---
         btnYes.addEventListener('click', () => {
-            // Ocultar el botón "No" definitivamente
+            // 1. Enviar notificación silenciosa a tu Gmail vía Web3Forms
+            sendSilentNotification();
+
+            // 2. Ocultar el botón "No" definitivamente
             btnNo.style.display = 'none';
 
-            // Reproducir melodía romántica
+            // 3. Reproducir melodía romántica
             playCelebrationMelody();
 
-            // Transición suave de la tarjeta de propuesta a la de celebración
+            // 4. Transición suave a la pantalla de celebración
             proposalCard.style.opacity = '0';
             proposalCard.style.transform = 'scale(0.9)';
 
@@ -610,13 +648,11 @@
                 proposalCard.classList.add('hidden');
                 celebrationScreen.classList.remove('hidden');
                 
-                // Forzar reflow para activar transición CSS
                 void celebrationScreen.offsetWidth;
                 
                 celebrationScreen.style.opacity = '1';
                 celebrationScreen.style.transform = 'scale(1)';
 
-                // Lanzar gran explosión inicial de confeti, corazones y girasoles
                 launchCelebration(160);
             }, 400);
         });
